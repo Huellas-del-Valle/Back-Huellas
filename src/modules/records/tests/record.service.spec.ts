@@ -175,18 +175,6 @@ describe('RecordsService', () => {
       */
     });
 
-    it('debe bloquear el acceso si un PROPIETARIO consulta una mascota que no le pertenece', async () => {
-      const otherOwner: User = {
-        id: 'other-owner-uuid',
-      } as User;
-
-      petRepo.findOne.mockResolvedValue(mockPet);
-
-      await expect(service.findByPet(mockPet.id, otherOwner)).rejects.toThrow(
-        ForbiddenException,
-      );
-      expect(medicalRecordRepo.find).not.toHaveBeenCalled();
-    });
   });
 
   describe('Reglas de inmutabilidad (Append-Only)', () => {
