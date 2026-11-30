@@ -1,11 +1,4 @@
 import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
-import {
   IsBoolean,
   IsDate,
   IsEmail,
@@ -15,6 +8,15 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+import { Record } from '../../modules/records/entities/record.entity';
 import { UserRole } from '../enums/user-role.enum';
 
 @Entity('users')
@@ -55,4 +57,12 @@ export class User {
   @IsDate()
   @UpdateDateColumn({ type: 'datetime', precision: 6 })
   updatedAt: Date;
+
+
+
+  //// Relaciones
+
+  @OneToMany( () => Record, (record) => record.veterinarian)
+  record: Record[];
+  
 }
