@@ -10,6 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Client } from '../../clients/entities/client.entity';
+import { Record } from '../../records/entities/record.entity';
 import { VaccinationRecord } from '../../vaccinations/entities/vaccination-record.entity';
 
 @Entity('pets')
@@ -55,4 +56,11 @@ export class Pet {
 
   @UpdateDateColumn({ type: 'datetime', precision: 6 })
   updatedAt: Date;
+
+
+  //// Relaciones
+
+  @OneToMany( () => Record, (record) => record.pet)
+  record: Record[];
+  
 }
