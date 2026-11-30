@@ -25,7 +25,7 @@ import { RecordsService } from './record.service';
 
 @ApiTags('Historias Clínicas')
 @ApiBearerAuth()
-@Controller('medical-records')
+@Controller('records')
 export class RecordsController {
   constructor(
     private readonly recordsService: RecordsService
