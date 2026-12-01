@@ -21,6 +21,7 @@ import { AuditModule } from './modules/audit/audit.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SyncModule } from './modules/sync/sync.module';
 import { BillingModule } from './modules/billing/billing.module';
+import { InventoryModule } from './modules/inventory/inventory.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { BillingModule } from './modules/billing/billing.module';
     ReportsModule,
     SyncModule,
     BillingModule,
+    InventoryModule,
   ],
   controllers: [],
   providers: [],
