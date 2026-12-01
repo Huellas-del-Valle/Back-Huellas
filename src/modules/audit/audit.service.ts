@@ -90,7 +90,7 @@ export class AuditService {
     }
 
     if (typeof payload !== 'object' || Array.isArray(payload)) {
-      return { value: payload } as Record<string, unknown>;
+      return { value: payload };
     }
 
     const sanitized: Record<string, unknown> = {};

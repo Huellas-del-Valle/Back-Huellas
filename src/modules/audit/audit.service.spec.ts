@@ -20,11 +20,13 @@ describe('AuditService & AuditInterceptor', () => {
 
   const mockAuditRepo = {
     create: jest.fn((data: Partial<AuditLog>) => data as AuditLog),
-    save: jest.fn(async (entity: AuditLog) => ({
-      ...entity,
-      id: 'audit-uuid-1',
-      createdAt: new Date('2026-10-21T18:00:00Z'),
-    })),
+    save: jest.fn((entity: AuditLog) =>
+      Promise.resolve({
+        ...entity,
+        id: 'audit-uuid-1',
+        createdAt: new Date('2026-10-21T18:00:00Z'),
+      }),
+    ),
     createQueryBuilder: jest.fn(() => mockQueryBuilder),
   };
 

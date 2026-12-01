@@ -295,9 +295,10 @@ export class SyncService {
     if (Array.isArray(obj)) {
       return `[${obj.map((item) => this.stableStringify(item)).join(',')}]`;
     }
-    const keys = Object.keys(obj as Record<string, unknown>).sort();
+    const recordObj = obj as Record<string, unknown>;
+    const keys = Object.keys(recordObj).sort();
     const entries = keys.map(
-      (k) => `${JSON.stringify(k)}:${this.stableStringify((obj as Record<string, unknown>)[k])}`,
+      (k) => `${JSON.stringify(k)}:${this.stableStringify(recordObj[k])}`,
     );
     return `{${entries.join(',')}}`;
   }

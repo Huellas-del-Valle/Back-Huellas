@@ -31,17 +31,17 @@ describe('SyncService', () => {
 
     mockAppointmentRepo = {
       findOne: jest.fn(),
-      save: jest.fn(async (entity) => entity),
+      save: jest.fn((entity) => Promise.resolve(entity)),
     };
 
     mockSyncLogRepo = {
-      findOne: jest.fn(async ({ where: { idempotencyKey } }) =>
-        syncLogStore.get(idempotencyKey) ?? null,
+      findOne: jest.fn(({ where: { idempotencyKey } }: { where: { idempotencyKey: string } }) =>
+        Promise.resolve(syncLogStore.get(idempotencyKey) ?? null),
       ),
       create: jest.fn((data: Partial<SyncActionLog>) => data as SyncActionLog),
-      save: jest.fn(async (entity: SyncActionLog) => {
+      save: jest.fn((entity: SyncActionLog) => {
         syncLogStore.set(entity.idempotencyKey, entity);
-        return entity;
+        return Promise.resolve(entity);
       }),
     };
 
