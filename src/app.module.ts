@@ -20,6 +20,7 @@ import { AuditMiddleware } from './auth/middlwares/login.middleware';
 import { AuditModule } from './modules/audit/audit.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SyncModule } from './modules/sync/sync.module';
+import { BillingModule } from './modules/billing/billing.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { SyncModule } from './modules/sync/sync.module';
     AuditModule,
     ReportsModule,
     SyncModule,
+    BillingModule,
   ],
   controllers: [],
   providers: [],
