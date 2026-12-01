@@ -43,16 +43,20 @@ export class ReportsService {
       'records',
       'invoices',
       'payments',
+      'payment_transactions',
       'cash_movements',
+      'cash_register_sessions',
       'inventory_items',
+      'products',
       'credits',
+      'customer_credits',
     ]);
 
     const [appointments, patients, financial, inventory] = await Promise.all([
       this.aggregateAppointments(fromDate, toDate),
       this.aggregatePatients(fromDate, toDate, existingTables.has('records')),
       this.aggregateFinancial(fromDate, toDate, existingTables),
-      this.aggregateInventory(existingTables.has('inventory_items')),
+      this.aggregateInventory(existingTables),
     ]);
 
     return {
@@ -244,7 +248,17 @@ export class ReportsService {
     let creditPortfolioBalance = 0;
     let overdueCreditsCount = 0;
 
-    if (existingTables.has('payments')) {
+    if (existingTables.has('payment_transactions')) {
+      const revenueRow = await this.dataSource
+        .createQueryBuilder()
+        .select('COALESCE(SUM(pt.amount), 0)', 'total')
+        .from('payment_transactions', 'pt')
+        .where('pt.created_at BETWEEN :from AND :to', { from, to })
+        .andWhere("pt.method != 'CREDITO'")
+        .getRawOne<{ total: string | number }>()
+        .catch(() => ({ total: 0 }));
+      totalRevenue = Number(revenueRow?.total ?? 0);
+    } else if (existingTables.has('payments')) {
       const revenueRow = await this.dataSource
         .createQueryBuilder()
         .select('COALESCE(SUM(p.amount), 0)', 'total')
@@ -280,7 +294,21 @@ export class ReportsService {
       cashBalance = totalRevenue;
     }
 
-    if (existingTables.has('credits')) {
+    if (existingTables.has('customer_credits')) {
+      const creditRow = await this.dataSource
+        .createQueryBuilder()
+        .select('COALESCE(SUM(cr.balance), 0)', 'balance')
+        .addSelect(
+          "SUM(CASE WHEN cr.status = 'VENCIDO' THEN 1 ELSE 0 END)",
+          'overdueCount',
+        )
+        .from('customer_credits', 'cr')
+        .where('cr.balance > 0')
+        .getRawOne<{ balance: string | number; overdueCount: string | number }>()
+        .catch(() => ({ balance: 0, overdueCount: 0 }));
+      creditPortfolioBalance = Number(creditRow?.balance ?? 0);
+      overdueCreditsCount = Number(creditRow?.overdueCount ?? 0);
+    } else if (existingTables.has('credits')) {
       const creditRow = await this.dataSource
         .createQueryBuilder()
         .select('COALESCE(SUM(cr.balance), 0)', 'balance')
@@ -304,8 +332,35 @@ export class ReportsService {
     };
   }
 
-  private async aggregateInventory(hasInventoryTable: boolean): Promise<InventoryMetricsDto> {
-    if (!hasInventoryTable) {
+  private async aggregateInventory(
+    existingTables: Set<string>,
+  ): Promise<InventoryMetricsDto> {
+    if (existingTables.has('products')) {
+      const row = await this.dataSource
+        .createQueryBuilder()
+        .select('COUNT(p.id)', 'totalItems')
+        .addSelect('COALESCE(SUM(p.stock), 0)', 'totalUnits')
+        .addSelect('COALESCE(SUM(p.stock * p.unit_price), 0)', 'valuation')
+        .addSelect('SUM(CASE WHEN p.stock <= p.min_stock THEN 1 ELSE 0 END)', 'lowStock')
+        .from('products', 'p')
+        .where('p.is_active = :isActive', { isActive: true })
+        .getRawOne<{
+          totalItems: string | number;
+          totalUnits: string | number;
+          valuation: string | number;
+          lowStock: string | number;
+        }>()
+        .catch(() => ({ totalItems: 0, totalUnits: 0, valuation: 0, lowStock: 0 }));
+
+      return {
+        totalItems: Number(row?.totalItems ?? 0),
+        totalUnitsInStock: Number(row?.totalUnits ?? 0),
+        inventoryValuation: Number(row?.valuation ?? 0),
+        lowStockItemsCount: Number(row?.lowStock ?? 0),
+      };
+    }
+
+    if (!existingTables.has('inventory_items')) {
       return {
         totalItems: 0,
         totalUnitsInStock: 0,
