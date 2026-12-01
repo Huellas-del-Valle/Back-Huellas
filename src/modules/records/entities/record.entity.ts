@@ -59,11 +59,11 @@ export class Record {
       },
     ],
   })
-  @Column({ type: 'jsonb', default: [], update: false })
+  @Column({ type: 'json', update: false })
   prescribedMedications: PrescribedMedication[];
 
   @ApiProperty({ description: 'Fecha exacta de creación (Inmutable)' })
-  @CreateDateColumn({ type: 'timestamptz', update: false })
+  @CreateDateColumn({ type: 'datetime', update: false })
   createdAt: Date;
 
 
@@ -76,17 +76,22 @@ export class Record {
   @JoinColumn({ name: 'pet_id' })
   pet: Pet;
 
-  @Column({ name: 'pet_id', type: 'uuid', update: false })
+  @Column({ name: 'pet_id', type: 'varchar', length: 36, update: false })
   petId: string;
 
-  @ManyToOne(() => User, {
+  @ManyToOne(() => User, (user) => user.record, {
     nullable: false,
     onDelete: 'RESTRICT',
   })
   @JoinColumn({ name: 'veterinarian_id' })
   veterinarian: User;
 
-  @Column({ name: 'veterinarian_id', type: 'uuid', update: false })
+  @Column({
+    name: 'veterinarian_id',
+    type: 'varchar',
+    length: 36,
+    update: false,
+  })
   veterinarianId: string;
 
 
