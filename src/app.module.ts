@@ -4,6 +4,7 @@ import {
   NestModule,
   RequestMethod,
 } from '@nestjs/common';
+import { resolve } from 'node:path';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { validateEnv } from './config/env.validation';
@@ -13,6 +14,7 @@ import { ClientsModule } from './modules/clients/clients.module';
 import { PetsModule } from './modules/pets/pets.module';
 import { AppointmentsModule } from './modules/appointments/appointments.module';
 import { MailModule } from './modules/mail/mail.module';
+import { MedicalRecordsModule } from './modules/records/record.module';
 import { VaccinationsModule } from './modules/vaccinations/vaccinations.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
@@ -27,7 +29,7 @@ import { InventoryModule } from './modules/inventory/inventory.module';
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: resolve(__dirname, '..', '.env'),
       validate: validateEnv,
     }),
     ScheduleModule.forRoot(),
@@ -37,6 +39,7 @@ import { InventoryModule } from './modules/inventory/inventory.module';
     PetsModule,
     AppointmentsModule,
     MailModule,
+    MedicalRecordsModule,
     VaccinationsModule,
     UsersModule,
     AuthModule,
