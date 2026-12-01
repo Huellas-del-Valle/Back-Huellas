@@ -17,6 +17,9 @@ import { VaccinationsModule } from './modules/vaccinations/vaccinations.module';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { AuditMiddleware } from './auth/middlwares/login.middleware';
+import { AuditModule } from './modules/audit/audit.module';
+import { ReportsModule } from './modules/reports/reports.module';
+import { SyncModule } from './modules/sync/sync.module';
 
 @Module({
   imports: [
@@ -35,6 +38,9 @@ import { AuditMiddleware } from './auth/middlwares/login.middleware';
     VaccinationsModule,
     UsersModule,
     AuthModule,
+    AuditModule,
+    ReportsModule,
+    SyncModule,
   ],
   controllers: [],
   providers: [],
